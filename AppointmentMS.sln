@@ -10,7 +10,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentMS.Api.Web", "AppointmentMS\AppointmentMS.Api.Web.csproj", "{6298A317-89EA-4AF0-9AB0-0BF578DE44B3}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "AppointmentMS.Api.Models", "AppointmentMS.Api.Models", "{C087DC4C-9A10-4940-BE2A-95800A03A6C7}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppointmentMS.DataAccess", "AppointmentMS.DataAccess\AppointmentMS.DataAccess.csproj", "{81FE32F9-FB63-433F-9A31-4C9858667344}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -22,11 +22,17 @@ Global
 		{6298A317-89EA-4AF0-9AB0-0BF578DE44B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6298A317-89EA-4AF0-9AB0-0BF578DE44B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6298A317-89EA-4AF0-9AB0-0BF578DE44B3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{81FE32F9-FB63-433F-9A31-4C9858667344}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{81FE32F9-FB63-433F-9A31-4C9858667344}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{81FE32F9-FB63-433F-9A31-4C9858667344}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{81FE32F9-FB63-433F-9A31-4C9858667344}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {2C2069BA-EDEB-4AC3-A79E-241A6A56ED53}
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
 	EndGlobalSection
 EndGlobal
