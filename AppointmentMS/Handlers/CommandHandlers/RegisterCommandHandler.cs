@@ -7,36 +7,38 @@ using Microsoft.AspNetCore.Identity;
 
 namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
 {
-    public class RegisterCommand : IRequest<(bool, string)>
+    public class RegisterCommand : IRequest<ApiUser>
     {
         public ApiUser User { get; set; }
     }
 
-    public class RegisterCommandHandler : IRequestHandler<RegisterCommand, (bool, string)>
+    public class RegisterCommandHandler : IRequestHandler<RegisterCommand, ApiUser>
     {
-        private readonly UserManager<Users> _userManager;
+        private readonly UserManager<User> _userManager;
         private readonly IMapper  _mapper;
 
-        public RegisterCommandHandler(UserManager<Users> userManager, IMapper mapper)
+        public RegisterCommandHandler(UserManager<User> userManager, IMapper mapper)
         {
             _userManager = userManager;
             _mapper = mapper;
         }
 
-        public async Task<(bool, string)> Handle(RegisterCommand request, CancellationToken cancellationToken)
+        public async Task<ApiUser> Handle(RegisterCommand request, CancellationToken cancellationToken)
         {
             request.User.ID = Guid.NewGuid();
-            var mappedUser = _mapper.Map<Users>(request.User);
+            var mappedUser = _mapper.Map<User>(request.User);
 
             var result = await _userManager.CreateAsync(mappedUser, request.User.Password);
             if (result.Succeeded)
             {
                 // Assign default role or request role if created by Admin
-                await _userManager.AddToRoleAsync(mappedUser, request.User.Role ?? UserRoles.GUEST.ToString());
-                return (true,  "Registration Succcessful");
+                await _userManager.AddToRoleAsync(mappedUser, UserRoles.GUEST.ToString());
+                return request.User;
             }
 
-            return (false, "Registration unsucccessful");
+            var test = result.Errors.Select(x => x.Code.ToString()).FirstOrDefault().ToString();
+
+            throw new Exception ($"Registration unsucccessful. Reason: {result.Errors.FirstOrDefault().ToString()}");
         }
     }
 }

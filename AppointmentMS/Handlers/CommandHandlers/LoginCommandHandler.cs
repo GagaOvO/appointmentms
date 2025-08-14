@@ -1,43 +1,46 @@
 ﻿using System;
 using AppointmentMS.Api.Web.Models;
 using AppointmentMS.DataAccess.Models;
+using AutoMapper;
 using MediatR;
 using Microsoft.AspNetCore.Identity;
 
 namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
 {
-    public class LoginCommand : IRequest<(bool, string)>
+    public class LoginCommand : IRequest<ApiUser>
     {
         public ApiUser User { get; set; }
     }
 
-    public class LoginCommandHandler : IRequestHandler<LoginCommand, (bool, string)>
+    public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiUser>
     {
-        private readonly UserManager<Users> _userManager;
-        private readonly SignInManager<Users> _signInManager;
+        private readonly UserManager<User> _userManager;
+        private readonly SignInManager<User> _signInManager;
+        private readonly IMapper _mapper;
 
-        public LoginCommandHandler(UserManager<Users> userManager, SignInManager<Users> signInManager)
+        public LoginCommandHandler(UserManager<User> userManager, SignInManager<User> signInManager, IMapper mapper)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _mapper = mapper;
         }
 
-        public async Task<(bool, string)> Handle(LoginCommand request, CancellationToken cancellationToken)
+        public async Task<ApiUser> Handle(LoginCommand request, CancellationToken cancellationToken)
         {
             var user = await _userManager.FindByEmailAsync(request.User.Email);
             if (user == null)
             {
-                return (false, "Invalid credentials");
+                throw new Exception($"Login Attempt unsucccessful. User not found");
             }
             var result = await _signInManager.CheckPasswordSignInAsync(
                 user, user.PasswordHash, lockoutOnFailure: false);
 
             if (result.Succeeded)
             {
-                return (true, String.Empty);
+                return _mapper.Map<ApiUser>(user);
             }
 
-            return (false, "Invalid credentials");
+            throw new Exception($"Login Attempt unsucccessful. Invalid credentials");
         }
     }
 }

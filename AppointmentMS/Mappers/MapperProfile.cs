@@ -9,8 +9,8 @@ namespace AppointmentMS.Api.Web.Mappers
     {
         public AutoMapperProfile()
         {
-            this.CreateMap<ApiUser, Users>();
-            this.CreateMap<Users, ApiUser>();
+            this.CreateMap<ApiUser, User>();
+            this.CreateMap<User, ApiUser>();
         }
     }
 }

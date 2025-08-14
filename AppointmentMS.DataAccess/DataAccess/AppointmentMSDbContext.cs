@@ -5,37 +5,39 @@ using Microsoft.EntityFrameworkCore;
 namespace AppointmentMS.DataAccess.DataAccess
 {
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    public partial class AppointmentMSDbContext : IdentityDbContext<Users>
+    public partial class AppointmentMSDbContext : IdentityDbContext<User>
     {
         public AppointmentMSDbContext(DbContextOptions<AppointmentMSDbContext> options) : base(options)
         {
         }
-        public virtual DbSet<Appointments> Appoinments { get; set; }
-        public virtual DbSet<Branches> Branches { get; set; }
-        public virtual DbSet<Services> Services { get; set; }
-        public virtual DbSet<Users> Users { get; set; }
+        public virtual DbSet<Appointment> Appoinments { get; set; }
+        public virtual DbSet<Branche> Branches { get; set; }
+        public virtual DbSet<Service> Services { get; set; }
+        public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<OfferedServicesBranch> OfferedServicesBranch { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<Appointments>(entity =>
+            modelBuilder.Entity<Appointment>(entity =>
             {
                 entity.HasKey(e => e.ID);
             });
 
-            modelBuilder.Entity<Branches>(entity =>
+            modelBuilder.Entity<Branche>(entity =>
             {
                 entity.HasKey(e => e.ID);
             });
 
-            modelBuilder.Entity<Services>(entity =>
+            modelBuilder.Entity<Service>(entity =>
             {
                 entity.HasKey(e => e.ID);
             });
 
-            modelBuilder.Entity<Users>(entity =>{});
+            modelBuilder.Entity<User>().ToTable("Users");
+            modelBuilder.Entity<UserRole>().ToTable("UserRoles");
+            modelBuilder.Entity<Role>().ToTable("Roles");
 
             modelBuilder.Entity<OfferedServicesBranch>(entity =>
             {

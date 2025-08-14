@@ -1,7 +1,9 @@
 ﻿using System.Reflection;
 using AppointmentMS.Api.Web.Extensions;
 using AppointmentMS.Api.Web.Mappers;
-using AppointmentMS.Api.Web.Models.Enums;
+using AppointmentMS.Api.Web.RequestValidators;
+using AppointmentMS.Api.Web.Services;
+using AppointmentMS.Api.Web.StartupExtensions.Middlewares;
 using AppointmentMS.DataAccess.DataAccess;
 using AppointmentMS.DataAccess.Models;
 using AppointmentMS.DataAccess.Repositories;
@@ -9,6 +11,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,14 +30,7 @@ builder.Services.AddAuthentication(options =>
     })
     .AddCookie(IdentityConstants.ApplicationScheme).AddBearerToken(IdentityConstants.BearerScheme);
 
-// Add authorization
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy("RequireAdminRole", policy => policy.RequireRole(UserRoles.ADMIN.ToString()));
-    options.AddPolicy("RequireAdminOrStaffLogin", policy => policy.RequireRole(UserRoles.ADMIN.ToString(), UserRoles.STAFF.ToString()));
-});
-
-builder.Services.AddIdentityCore<Users>(options =>
+builder.Services.AddIdentityCore<User>(options =>
     {
         // Password settings
         options.Password.RequiredLength = 8;
@@ -42,11 +38,18 @@ builder.Services.AddIdentityCore<Users>(options =>
         options.Lockout.MaxFailedAccessAttempts = 5;
         // User settings
         options.User.RequireUniqueEmail = true;
-    }).AddEntityFrameworkStores<AppointmentMSDbContext>().AddApiEndpoints();
+    }).AddApiEndpoints()
+    .AddSignInManager()
+    .AddRoles<Role>()
+    .AddEntityFrameworkStores<AppointmentMSDbContext>();
+
+//Services
+builder.Services.AddTransient<IPermissionsFilterService, PermissionsFilterService>();
 
 // Database
 builder.Services.AddDbContextPool<AppointmentMSDbContext>(opt => opt
     .UseNpgsql(builder.Configuration.GetConnectionString("DbContext")));
+
 
 // Repo's
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -55,10 +58,20 @@ builder.Services.AddScoped<IUsersRepository, UsersRepository>();
 builder.Services.AddScoped<IServicesRepository, ServicesRepository>();
 builder.Services.AddScoped<IBranchesRepository, BranchesRepository>();
 builder.Services.AddScoped<IOfferedServicesBranchRepository, OfferedServicesBranchRepository>();
+builder.Services.AddScoped<IUserRolesRepository, UserRolesRepository>();
 
 builder.Services.AddAutoMapper(typeof(AutoMapperProfile));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly()));
 var app = builder.Build();
+
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseMiddleware<ExceptionMiddleware>();
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllers();
+});
 
 if (app.Environment.IsDevelopment())
 {
@@ -69,16 +82,7 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "AppointmentsMS API");
         c.RoutePrefix = "docs";
     });
-    app.UseRouting();
-    app.UseAuthentication();
-    app.UseAuthorization();
-    app.UseEndpoints(endpoints =>
-    {
-        endpoints.MapControllers();
-    });
-
     app.CommitMigrations();
 }
 
-app.MapIdentityApi<Users>();
 app.Run();

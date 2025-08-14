@@ -12,6 +12,7 @@ namespace AppointmentMS.DataAccess.Repositories
         IServicesRepository ServicesRepository { get; }
         IUsersRepository UsersRepository { get; }
         IOfferedServicesBranchRepository OfferedServicesBranchRepository { get; }
+        IUserRolesRepository UserRolesRepository { get; }
     }
 
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -23,6 +24,7 @@ namespace AppointmentMS.DataAccess.Repositories
         private IServicesRepository _servicesRepository;
         private IUsersRepository _usersRepository;
         private IOfferedServicesBranchRepository _offeredServicesBranchRepository;
+        private IUserRolesRepository _userRolesRepository;
 
         public UnitOfWork(AppointmentMSDbContext appointmentMSContext)
         {
@@ -88,6 +90,19 @@ namespace AppointmentMS.DataAccess.Repositories
                     this._offeredServicesBranchRepository = new OfferedServicesBranchRepository(_db);
                 }
                 return _offeredServicesBranchRepository;
+
+            }
+        }
+
+        public IUserRolesRepository UserRolesRepository
+        {
+            get
+            {
+                if (this._userRolesRepository == null)
+                {
+                    this._userRolesRepository = new UserRolesRepository(_db);
+                }
+                return _userRolesRepository;
 
             }
         }

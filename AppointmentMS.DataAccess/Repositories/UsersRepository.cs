@@ -4,13 +4,13 @@ using AppointmentMS.DataAccess.Models;
 
 namespace AppointmentMS.DataAccess.Repositories
 {
-    public interface IUsersRepository : IGenericRepository<Users>
+    public interface IUsersRepository : IGenericRepository<User>
     {
-        Task<bool> Delete(Users users, CancellationToken cancellationToken = default);
+        Task<bool> Delete(User user, CancellationToken cancellationToken = default);
     }
 
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    public class UsersRepository : GenericRepository<Users>, IUsersRepository
+    public class UsersRepository : GenericRepository<User>, IUsersRepository
     {
         private readonly AppointmentMSDbContext _db;
         public UsersRepository(AppointmentMSDbContext appointMentMSDbContext) : base(appointMentMSDbContext)
@@ -18,9 +18,9 @@ namespace AppointmentMS.DataAccess.Repositories
             _db = appointMentMSDbContext;
         }
 
-        public async Task<bool> Delete(Users users, CancellationToken cancellationToken = default)
+        public async Task<bool> Delete(User user, CancellationToken cancellationToken = default)
         {
-            _db.Users.Remove(users);
+            _db.Users.Remove(user);
             await _db.SaveChangesAsync(cancellationToken);
             return true;
         }

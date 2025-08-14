@@ -1,7 +1,7 @@
 ﻿using System;
 namespace AppointmentMS.DataAccess.Models
 {
-	public class Appointments
+	public class Appointment
 	{
         public Guid ID { get; set; }
         public Guid serviceID { get; set; }

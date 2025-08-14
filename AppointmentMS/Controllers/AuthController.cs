@@ -14,34 +14,24 @@ namespace AppointmentMS.Api.Web.Controllers
     public class AuthController : ControllerBase
 	{
         private readonly ISender _sender;
-        private readonly SignInManager<Users> _signInManager;
+        private readonly SignInManager<User> _signInManager;
 
-        public AuthController(ISender sender, SignInManager<Users> signInManager)
+        public AuthController(ISender sender, SignInManager<User> signInManager)
 		{
             _sender = sender;
             _signInManager = signInManager;
         }
 
         [HttpPost("register")]
-        public async Task<ActionResult<bool>> Register(ApiUser user, CancellationToken  cancellationToken)
+        public async Task<ActionResult<ApiUser>> Register(ApiUser user, CancellationToken  cancellationToken)
         {
-            var request = await _sender.Send(new RegisterCommand(){ User  = user}, cancellationToken);
-            if(!request.Item1)
-            {
-                return BadRequest(request.Item2);
-            }
-            return Ok(request.Item2);
+             return await _sender.Send(new RegisterCommand(){ User  = user}, cancellationToken);
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(ApiUser user, CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiUser>> Login(ApiUser user, CancellationToken cancellationToken)
         {
-            var request = await _sender.Send(new LoginCommand() { User = user }, cancellationToken);
-            if (!request.Item1)
-            {
-                return BadRequest(request.Item2);
-            }
-            return Ok(request.Item2);
+            return await _sender.Send(new LoginCommand() { User = user }, cancellationToken);
         }
 
         [HttpPost("logout")]
