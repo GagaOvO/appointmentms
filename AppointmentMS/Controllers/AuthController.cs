@@ -30,8 +30,8 @@ namespace AppointmentMS.Api.Web.Controllers
             return await _sender.Send(new RegisterCommand() { User = user }, cancellationToken);
         }
 
-        [RolesFilter("ADMIN")]
         [HttpPost("register/admin")]
+        [RolesFilter(new[] { "ADMIN" })]
         public async Task<ActionResult<ApiUser>> AdminRegisterUser(ApiUser user, string? roleName, CancellationToken cancellationToken)
         {
             return await _sender.Send(new RegisterCommand() { User = user , RoleName = roleName}, cancellationToken);

@@ -34,6 +34,9 @@ namespace AppointmentMS.Api.Web.StartupExtensions.Middlewares
         {
             switch (exception)
             {
+                case ApiBadRequestException:
+                    await WriteResponse(context, exception, (int)HttpStatusCode.BadRequest);
+                    break;
                 case PostgresException:
                     await WriteResponse(context, exception, (int)HttpStatusCode.InternalServerError);
                     break;

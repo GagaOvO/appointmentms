@@ -4,13 +4,13 @@ using AppointmentMS.DataAccess.Models;
 
 namespace AppointmentMS.DataAccess.Repositories
 {
-    public interface IBranchesRepository : IGenericRepository<Branche>
+    public interface IBranchesRepository : IGenericRepository<Branch>
     {
-        Task<bool> Delete(Branche branche, CancellationToken cancellationToken = default);
+        Task<bool> Delete(Branch branche, CancellationToken cancellationToken = default);
     }
 
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    public class BranchesRepository : GenericRepository<Branche>, IBranchesRepository
+    public class BranchesRepository : GenericRepository<Branch>, IBranchesRepository
     {
         private readonly AppointmentMSDbContext _db;
         public BranchesRepository(AppointmentMSDbContext appointMentMSDbContext) : base(appointMentMSDbContext)
@@ -18,7 +18,7 @@ namespace AppointmentMS.DataAccess.Repositories
             _db = appointMentMSDbContext;
         }
 
-        public async Task<bool> Delete(Branche branche, CancellationToken cancellationToken = default)
+        public async Task<bool> Delete(Branch branche, CancellationToken cancellationToken = default)
         {
             _db.Branches.Remove(branche);
             await _db.SaveChangesAsync(cancellationToken);

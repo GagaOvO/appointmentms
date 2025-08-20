@@ -1,8 +1,6 @@
 ﻿using System.Reflection;
-using System.Runtime;
 using System.Text;
 using AppointmentMS.Api.Web;
-using AppointmentMS.Api.Web.Extensions;
 using AppointmentMS.Api.Web.Mappers;
 using AppointmentMS.Api.Web.Services;
 using AppointmentMS.Api.Web.StartupExtensions.Middlewares;
@@ -13,7 +11,6 @@ using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,16 +19,20 @@ builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
-//builder.Services.AddEndpointsApiExplorer();
-
 //Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(options => {
+            options.IncludeErrorDetails = true;
             options.SaveToken = false;
             options.TokenValidationParameters = new TokenValidationParameters
             {
+                ValidateAudience  = true,
+                ValidateIssuer = true,
+                ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["AppSettings:JWTSecret"]!)),
+                ValidIssuer = builder.Configuration["AppSettings:Issuer"]!,
+                ValidAudience = builder.Configuration["AppSettings:Audience"]!,
             };
         });
 
@@ -51,15 +52,17 @@ builder.Services.AddIdentityCore<User>(options =>
         options.SignIn.RequireConfirmedEmail = false;
     }).AddRoles<Role>()
     .AddSignInManager()
-    .AddEntityFrameworkStores<AppointmentMSDbContext>().AddDefaultTokenProviders();
+    .AddEntityFrameworkStores<AppointmentMSDbContext>()
+    .AddDefaultTokenProviders();
 
 //Services
 builder.Services.AddTransient<IPermissionsFilterService, PermissionsFilterService>();
+builder.Services.AddTransient<IGetAppointmentsService, GetAppointmentsService>();
 
 builder.Services.AddHttpContextAccessor();
 
 // Database
-builder.Services.AddDbContextPool<AppointmentMSDbContext>(opt => opt
+builder.Services.AddDbContext<AppointmentMSDbContext>(opt => opt
     .UseNpgsql(builder.Configuration.GetConnectionString("DbContext")));
 
 //Settings
@@ -78,8 +81,8 @@ builder.Services.AddAutoMapper(typeof(AutoMapperProfile));
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly()));
 var app = builder.Build();
 
-app.UseRouting();
 app.UseAuthentication();
+app.UseRouting();
 app.UseAuthorization();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseEndpoints(endpoints =>

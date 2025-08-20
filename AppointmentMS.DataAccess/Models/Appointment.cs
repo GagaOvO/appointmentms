@@ -8,7 +8,7 @@ namespace AppointmentMS.DataAccess.Models
         public Guid branchID { get; set; }
         public Boolean isCancelled { get; set; }
         public Guid userID { get; set; }
-        public DateTime? dateTimeScheduled { get; set; }
+        public DateTime dateTimeScheduled { get; set; }
     }
 }
 

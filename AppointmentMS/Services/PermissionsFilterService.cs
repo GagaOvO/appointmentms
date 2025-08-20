@@ -1,9 +1,6 @@
-﻿using System.Security.Claims;
-using AppointmentMS.DataAccess.Models;
+﻿using AppointmentMS.DataAccess.Models;
 using AppointmentMS.DataAccess.Repositories;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace AppointmentMS.Api.Web.Services
 {
@@ -16,7 +13,6 @@ namespace AppointmentMS.Api.Web.Services
 	{
         private readonly UserManager<User> _userManager;
 		private readonly IUnitOfWork _unitOfWork;
-        private readonly IEnumerable<Claim> _claims;
 
         public PermissionsFilterService(UserManager<User> userManager, IUnitOfWork unitOfWork)
 		{
@@ -26,19 +22,25 @@ namespace AppointmentMS.Api.Web.Services
 
         public async Task<bool> HasPermissionRole(string userId, string[] roleNames, CancellationToken cancellationToken)
         {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user  == null)
+			try
 			{
+				var user = await _userManager.FindByIdAsync(userId);
+				if (user == null)
+				{
+					return false;
+				}
+
+				var userRoles = (await _unitOfWork.UserRolesRepository.GetAsync(urr => urr.UserId == user.Id, null, cancellationToken, "User", "Role")).ToList();
+				if (userRoles.Any(x => roleNames.ToList().Contains(x.Role.Name)))
+				{
+					return true;
+				}
+
 				return false;
-			}
-
-			var userRoles = (await _unitOfWork.UserRolesRepository.GetAsync(urr => urr.UserId == user.Id, null, cancellationToken, "User","Role")).ToList();
-			if(userRoles.Any(x => roleNames.ToList().Contains(x.Role.Name)))
+			}catch(Exception ex)
 			{
-				return true;
+				throw new Exception($"Something went wrong. Exception: {ex.Message}, {ex.GetBaseException()}");
 			}
-
-			return false;
         }
     }
 }

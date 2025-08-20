@@ -87,7 +87,7 @@ namespace AppointmentMS.DataAccess.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Appoinments",
+                name: "Appointments",
                 columns: table => new
                 {
                     ID = table.Column<Guid>(type: "uuid", nullable: false),
@@ -99,15 +99,15 @@ namespace AppointmentMS.DataAccess.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Appoinments", x => x.ID);
+                    table.PrimaryKey("PK_Appointments", x => x.ID);
                     table.ForeignKey(
-                        name: "FK_OAppoinments_Branches_branchID",
+                        name: "FK_OAppointments_Branches_branchID",
                         column: x => x.branchID,
                         principalTable: "Branches",
                         principalColumn: "ID",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Appoinments_Services_serviceID",
+                        name: "FK_Appointments_Services_serviceID",
                         column: x => x.serviceID,
                         principalTable: "Services",
                         principalColumn: "ID",
@@ -276,7 +276,7 @@ namespace AppointmentMS.DataAccess.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Appoinments");
+                name: "Appointments");
 
             migrationBuilder.DropTable(
                 name: "RoleClaims");

@@ -11,6 +11,9 @@ namespace AppointmentMS.Api.Web.Mappers
         {
             this.CreateMap<ApiUser, User>();
             this.CreateMap<User, ApiUser>();
+
+            this.CreateMap<ApiAppointment, Appointment>();
+            this.CreateMap<Appointment, ApiAppointment>();
         }
     }
 }

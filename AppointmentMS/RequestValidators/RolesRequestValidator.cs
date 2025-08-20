@@ -1,15 +1,12 @@
-﻿using System;
-using System.Security.Claims;
-using AppointmentMS.Api.Web.Services;
+﻿using AppointmentMS.Api.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace AppointmentMS.Api.Web.RequestValidators
 {
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-	public class RolesRequestValidator : AuthorizeAttribute, IAuthorizationFilter
-	{
+	public class RolesRequestValidator : AuthorizeAttribute, IAsyncAuthorizationFilter
+    {
         private readonly IPermissionsFilterService _permissionsFilterService;
         private readonly string[] _roleNames;
 
@@ -19,10 +16,11 @@ namespace AppointmentMS.Api.Web.RequestValidators
             _roleNames = roleNames;
 		}
 
-        public async void OnAuthorization(AuthorizationFilterContext context)
+        public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
         {
             var user = context.HttpContext.User;
-            if(user.Claims == null)
+
+            if (user.Claims == null)
             {
                 context.Result = new UnauthorizedResult();
                 return;
@@ -34,12 +32,12 @@ namespace AppointmentMS.Api.Web.RequestValidators
                 return;
             }
 
-            var userId = user.Claims.First(x =>  x.Type == "UserId").Value;
+            var userId = user.Claims.First(x => x.Type == "UserId").Value;
 
             var hasPermission = await _permissionsFilterService.HasPermissionRole(userId, _roleNames, CancellationToken.None);
             if (!hasPermission)
             {
-                context.Result = new UnauthorizedObjectResult("Unauthorized Request");
+                context.Result = new UnauthorizedResult();
                 return;
             }
         }

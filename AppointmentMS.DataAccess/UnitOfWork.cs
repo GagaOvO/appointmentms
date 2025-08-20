@@ -15,7 +15,6 @@ namespace AppointmentMS.DataAccess.Repositories
         IUserRolesRepository UserRolesRepository { get; }
     }
 
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
     public class UnitOfWork : IUnitOfWork
     {
         private readonly AppointmentMSDbContext _db;

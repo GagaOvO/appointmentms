@@ -67,7 +67,9 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
             {
                 Subject = new ClaimsIdentity(claims),
                 Expires = DateTime.Now.AddMinutes(30),
-                SigningCredentials  = creds
+                SigningCredentials  = creds,
+                Issuer  = _appSettings.Value.Issuer,
+                Audience = _appSettings.Value.Audience
             };
 
             var securityToken = tokenHandler.CreateToken(tokenDescriptor);

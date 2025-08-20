@@ -12,7 +12,7 @@ namespace AppointmentMS.DataAccess.DataAccess
         {
         }
         public virtual DbSet<Appointment> Appoinments { get; set; }
-        public virtual DbSet<Branche> Branches { get; set; }
+        public virtual DbSet<Branch> Branches { get; set; }
         public virtual DbSet<Service> Services { get; set; }
         public virtual DbSet<OfferedServicesBranch> OfferedServicesBranch { get; set; }
         public virtual DbSet<UserRole> UserRoles { get; set; }
@@ -25,8 +25,9 @@ namespace AppointmentMS.DataAccess.DataAccess
             {
                 entity.HasKey(e => e.ID);
             });
+            modelBuilder.Entity<Appointment>().ToTable("Appointments");
 
-            modelBuilder.Entity<Branche>(entity =>
+            modelBuilder.Entity<Branch>(entity =>
             {
                 entity.HasKey(e => e.ID);
             });
@@ -48,7 +49,7 @@ namespace AppointmentMS.DataAccess.DataAccess
             {
                 b.HasKey(ur => new { ur.UserId, ur.RoleId });
             });
-            //modelBuilder.Entity<UserClaim>().ToTable("UserClaims");
+
             modelBuilder.Entity<IdentityUserClaim<int>>().ToTable("UserClaims");
             modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("UserLogins");
             modelBuilder.Entity<IdentityRoleClaim<int>>().ToTable("RoleClaims");

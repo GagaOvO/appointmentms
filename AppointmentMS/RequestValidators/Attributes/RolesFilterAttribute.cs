@@ -1,25 +1,12 @@
-﻿using System.Security.Claims;
-using AppointmentMS.DataAccess.Models;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
+﻿using Microsoft.AspNetCore.Mvc;
 
 namespace AppointmentMS.Api.Web.RequestValidators
 {
-	public class RolesFilterAttribute : Attribute, IAuthorizationFilter
-	{
-        private readonly string roleName;
-        public RolesFilterAttribute(string role)
+	public class RolesFilterAttribute : TypeFilterAttribute
+    {
+        public RolesFilterAttribute(string[] roles) : base(typeof(RolesRequestValidator))
         {
-            roleName = role;
-        }
-        public void OnAuthorization(AuthorizationFilterContext context)
-        {
-
-            if(!context.HttpContext.User.HasClaim(x => x.Type == "UserId"))
-            {
-                context.Result = new ForbidResult();
-            }
+            Arguments = new object[] { roles };
         }
     }
 }
