@@ -1,4 +1,5 @@
 ﻿using AppointmentMS.DataAccess.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,8 +14,8 @@ namespace AppointmentMS.DataAccess.DataAccess
         public virtual DbSet<Appointment> Appoinments { get; set; }
         public virtual DbSet<Branche> Branches { get; set; }
         public virtual DbSet<Service> Services { get; set; }
-        public virtual DbSet<User> Users { get; set; }
         public virtual DbSet<OfferedServicesBranch> OfferedServicesBranch { get; set; }
+        public virtual DbSet<UserRole> UserRoles { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -35,15 +36,22 @@ namespace AppointmentMS.DataAccess.DataAccess
                 entity.HasKey(e => e.ID);
             });
 
-            modelBuilder.Entity<User>().ToTable("Users");
-            modelBuilder.Entity<UserRole>().ToTable("UserRoles");
-            modelBuilder.Entity<Role>().ToTable("Roles");
-
             modelBuilder.Entity<OfferedServicesBranch>(entity =>
             {
                 entity.HasKey(e => e.ID);
             });
 
+            modelBuilder.Entity<User>().ToTable("Users");
+            modelBuilder.Entity<Role>().ToTable("Roles");
+            modelBuilder.Entity<UserRole>().ToTable("UserRoles");
+            modelBuilder.Entity<UserRole>(b =>
+            {
+                b.HasKey(ur => new { ur.UserId, ur.RoleId });
+            });
+            //modelBuilder.Entity<UserClaim>().ToTable("UserClaims");
+            modelBuilder.Entity<IdentityUserClaim<int>>().ToTable("UserClaims");
+            modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("UserLogins");
+            modelBuilder.Entity<IdentityRoleClaim<int>>().ToTable("RoleClaims");
         }
     }
 }

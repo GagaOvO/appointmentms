@@ -80,6 +80,26 @@ namespace AppointmentMS.DataAccess.Migrations
                     b.ToTable("OfferedServicesBranch");
                 });
 
+            modelBuilder.Entity("AppointmentMS.DataAccess.Models.Role", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("NormalizedName")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Roles", (string)null);
+                });
+
             modelBuilder.Entity("AppointmentMS.DataAccess.Models.Service", b =>
                 {
                     b.Property<Guid>("ID")
@@ -183,8 +203,6 @@ namespace AppointmentMS.DataAccess.Migrations
                         .HasDatabaseName("RoleNameIndex");
 
                     b.ToTable("AspNetRoles", (string)null);
-
-                    b.UseTptMappingStrategy();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -295,13 +313,6 @@ namespace AppointmentMS.DataAccess.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("AppointmentMS.DataAccess.Models.Role", b =>
-                {
-                    b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityRole");
-
-                    b.ToTable("Roles", (string)null);
-                });
-
             modelBuilder.Entity("AppointmentMS.DataAccess.Models.UserRole", b =>
                 {
                     b.HasBaseType("Microsoft.AspNetCore.Identity.IdentityUserRole<string>");
@@ -311,7 +322,6 @@ namespace AppointmentMS.DataAccess.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("RoleId1")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("UserId1")
@@ -376,22 +386,11 @@ namespace AppointmentMS.DataAccess.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("AppointmentMS.DataAccess.Models.Role", b =>
-                {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
-                        .WithOne()
-                        .HasForeignKey("AppointmentMS.DataAccess.Models.Role", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("AppointmentMS.DataAccess.Models.UserRole", b =>
                 {
                     b.HasOne("AppointmentMS.DataAccess.Models.Role", "Role")
                         .WithMany()
-                        .HasForeignKey("RoleId1")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("RoleId1");
 
                     b.HasOne("AppointmentMS.DataAccess.Models.User", "User")
                         .WithMany()

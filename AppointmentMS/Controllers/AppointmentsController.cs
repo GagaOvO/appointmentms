@@ -25,7 +25,7 @@ namespace AppointmentMS.Api.Web.Controllers
         [HttpGet("admin")]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(List<ApiAppointment>), StatusCodes.Status200OK)]
-        [RolesFilter(new string[] {  "ADMIN", "STAFF"})]
+        //[RolesFilter(new string[] {  "ADMIN", "STAFF"})]
         public async Task<ActionResult<bool>> GetAppointmentsPermittedUsersAsync(CancellationToken cancellationToken)
         {
             //var request = await _sender.Send(new GetAppointMentsCommand() { User = user }, cancellationToken);

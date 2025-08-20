@@ -12,7 +12,6 @@ namespace AppointmentMS.DataAccess.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.EnsureSchema("APDB");
             migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new

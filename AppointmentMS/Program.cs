@@ -1,17 +1,20 @@
 ﻿using System.Reflection;
+using System.Runtime;
+using System.Text;
+using AppointmentMS.Api.Web;
 using AppointmentMS.Api.Web.Extensions;
 using AppointmentMS.Api.Web.Mappers;
-using AppointmentMS.Api.Web.RequestValidators;
 using AppointmentMS.Api.Web.Services;
 using AppointmentMS.Api.Web.StartupExtensions.Middlewares;
 using AppointmentMS.DataAccess.DataAccess;
 using AppointmentMS.DataAccess.Models;
 using AppointmentMS.DataAccess.Repositories;
 using MediatR;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,13 +25,17 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 //builder.Services.AddEndpointsApiExplorer();
 
 //Authentication
-builder.Services.AddAuthentication(options =>
-        options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
-    {
-        options.LoginPath = "/docs/index.html";
-    })
-    .AddCookie(IdentityConstants.ApplicationScheme).AddBearerToken(IdentityConstants.BearerScheme);
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options => {
+            options.SaveToken = false;
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["AppSettings:JWTSecret"]!)),
+            };
+        });
+
+builder.Services.AddAuthorization();
 
 builder.Services.AddIdentityCore<User>(options =>
     {
@@ -38,18 +45,25 @@ builder.Services.AddIdentityCore<User>(options =>
         options.Lockout.MaxFailedAccessAttempts = 5;
         // User settings
         options.User.RequireUniqueEmail = true;
-    }).AddApiEndpoints()
+
+        //Sign In settings
+        options.SignIn.RequireConfirmedAccount = false;
+        options.SignIn.RequireConfirmedEmail = false;
+    }).AddRoles<Role>()
     .AddSignInManager()
-    .AddRoles<Role>()
-    .AddEntityFrameworkStores<AppointmentMSDbContext>();
+    .AddEntityFrameworkStores<AppointmentMSDbContext>().AddDefaultTokenProviders();
 
 //Services
 builder.Services.AddTransient<IPermissionsFilterService, PermissionsFilterService>();
+
+builder.Services.AddHttpContextAccessor();
 
 // Database
 builder.Services.AddDbContextPool<AppointmentMSDbContext>(opt => opt
     .UseNpgsql(builder.Configuration.GetConnectionString("DbContext")));
 
+//Settings
+builder.Services.Configure<APMSSettings>(builder.Configuration.GetSection("AppSettings"));
 
 // Repo's
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -82,7 +96,7 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "AppointmentsMS API");
         c.RoutePrefix = "docs";
     });
-    app.CommitMigrations();
+    //app.CommitMigrations();
 }
 
 app.Run();
