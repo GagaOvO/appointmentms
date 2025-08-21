@@ -10,8 +10,8 @@ namespace AppointmentMS.Api.Web.Services
 {
 	public interface IGetAppointmentsService
 	{
-		Task<ApiAppointment> GetAppointment(string userId, CancellationToken cancellationToken);
-        Task<ApiAppointment> GetAppointmentByDate(string userId, DateTime appointmentDate, CancellationToken cancellationToken);
+		Task<ApiAppointment> GetAppointment(Guid userId, CancellationToken cancellationToken);
+        Task<ApiAppointment> GetAppointmentByDate(Guid userId, DateTime appointmentDate, CancellationToken cancellationToken);
     }
 
     public class GetAppointmentsService : IGetAppointmentsService
@@ -25,18 +25,18 @@ namespace AppointmentMS.Api.Web.Services
             _mapper = mapper;
         }
 
-        public async Task<ApiAppointment> GetAppointment(string userId, CancellationToken cancellationToken)
+        public async Task<ApiAppointment> GetAppointment(Guid userId, CancellationToken cancellationToken)
         {
             var appointment = (await _unitOfWork.AppointmentsRepository.GetAsync(app =>
-                        app.userID.ToString() == userId, null, cancellationToken)).SingleOrDefault();
+                        app.UserID == userId, null, cancellationToken)).SingleOrDefault();
 
             return _mapper.Map<ApiAppointment>(appointment);
         }
 
-        public async Task<ApiAppointment> GetAppointmentByDate(string userId, DateTime appointmentDate, CancellationToken cancellationToken)
+        public async Task<ApiAppointment> GetAppointmentByDate(Guid userId, DateTime appointmentDate, CancellationToken cancellationToken)
         {
             var appointment = (await _unitOfWork.AppointmentsRepository.GetAsync(app =>
-            app.userID.ToString() == userId && app.dateTimeScheduled.Date == appointmentDate.Date, null, cancellationToken)).SingleOrDefault();
+            app.UserID == userId && app.DateTimeScheduled.Date == appointmentDate.Date, null, cancellationToken)).SingleOrDefault();
 
             return _mapper.Map<ApiAppointment>(appointment);
         }

@@ -6,7 +6,11 @@ using MediatR;
 
 namespace AppointmentMS.Api.Web.Handlers.QueryHandlers
 {
-    public class AppointmentsQuery : IRequest<List<ApiAppointment>> { }
+    public class AppointmentsQuery : IRequest<List<ApiAppointment>>
+    {
+        public int Skip { get; set; }
+        public int Take { get; set; }
+    }
 
     public class AppointmentsQueryHandler : IRequestHandler<AppointmentsQuery, List<ApiAppointment>>
     {
@@ -21,9 +25,12 @@ namespace AppointmentMS.Api.Web.Handlers.QueryHandlers
 
         public async Task<List<ApiAppointment>> Handle(AppointmentsQuery request, CancellationToken cancellationToken)
         {
-            var appointments = (await _unitOfWork.UsersRepository.GetAsync(null, null, cancellationToken)).ToList();
+            var appointments = (await _unitOfWork.AppointmentsRepository.GetAsync(null, null, cancellationToken))
+                .Skip(request.Skip)
+                .Take(request.Take)
+                .ToList();
 
-            return _mapper.Map<List<ApiAppointment>>(users);
+            return _mapper.Map<List<ApiAppointment>>(appointments);
         }
     }
 }

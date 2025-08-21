@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using System.Text;
 using AppointmentMS.Api.Web;
+using AppointmentMS.Api.Web.Extensions;
 using AppointmentMS.Api.Web.Mappers;
 using AppointmentMS.Api.Web.Services;
 using AppointmentMS.Api.Web.StartupExtensions.Middlewares;
@@ -99,7 +100,7 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "AppointmentsMS API");
         c.RoutePrefix = "docs";
     });
-    //app.CommitMigrations();
+    app.CommitMigrations();
 }
 
 app.Run();

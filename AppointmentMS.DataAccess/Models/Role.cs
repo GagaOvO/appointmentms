@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace AppointmentMS.DataAccess.Models
 {
-	public class Role : IdentityRole<string>
+	public class Role : IdentityRole<Guid>
     {
-		public string Id { get; set; }
+		public Guid ID { get; set; }
 		public string Name { get; set; }
 	}
 }

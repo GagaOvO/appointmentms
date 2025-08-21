@@ -5,8 +5,8 @@ namespace AppointmentMS.DataAccess.Models
 {
 	public class UserRole
     {
-        public string UserId { get; set; }
-        public string RoleId { get; set; }
+        public Guid UserID { get; set; }
+        public Guid RoleID { get; set; }
 
         public User User { get; set; }
         public Role Role { get; set; }

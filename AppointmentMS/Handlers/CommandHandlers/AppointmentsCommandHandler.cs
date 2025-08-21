@@ -1,6 +1,4 @@
-﻿using System;
-using System.Threading;
-using AppointmentMS.Api.Web.Models;
+﻿using AppointmentMS.Api.Web.Models;
 using AppointmentMS.Api.Web.Services;
 using AppointmentMS.Api.Web.StartupExtensions.Exceptions;
 using AppointmentMS.DataAccess.Models;
@@ -30,10 +28,10 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
 
         public async Task<ApiAppointment> Handle(AppointmentsCommand request, CancellationToken cancellationToken)
         {
-            var existingUser = (await _unitOfWork.UsersRepository.GetAsync(urr => urr.Id == request.Appointment.userID.ToString(), null, cancellationToken)).SingleOrDefault();
+            var existingUser = (await _unitOfWork.UsersRepository.GetAsync(urr => urr.Id == request.Appointment.UserID, null, cancellationToken)).SingleOrDefault();
             if(existingUser != null)
             {
-                var existingAppointment = await _getAppointmentsService.GetAppointmentByDate(existingUser.Id, request.Appointment.dateTimeScheduled, cancellationToken);
+                var existingAppointment = await _getAppointmentsService.GetAppointmentByDate(existingUser.Id, request.Appointment.DateTimeScheduled, cancellationToken);
 
                 if (existingAppointment != null )
                 {
@@ -42,11 +40,11 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
             }
 
             var existingguestUser = (await _unitOfWork.UsersRepository.GetAsync(urr =>
-                urr.Email == request.Appointment.guestEmail, null, cancellationToken)).SingleOrDefault();
+                urr.Email == request.Appointment.GuestEmail, null, cancellationToken)).SingleOrDefault();
 
             if (existingguestUser != null)
             {
-                var existingguestUserAppointment = await _getAppointmentsService.GetAppointmentByDate(existingguestUser.Id, request.Appointment.dateTimeScheduled, cancellationToken);
+                var existingguestUserAppointment = await _getAppointmentsService.GetAppointmentByDate(existingguestUser.Id, request.Appointment.DateTimeScheduled, cancellationToken);
 
                 if (existingguestUserAppointment != null)
                 {
@@ -54,7 +52,7 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
                 }
             }
 
-            request.Appointment.dateTimeScheduled = DateTime.UtcNow;
+            request.Appointment.DateTimeScheduled = DateTime.UtcNow;
             request.Appointment.isCancelled = false;
             await _unitOfWork.AppointmentsRepository.Insert(_mapper.Map<Appointment>(request.Appointment), cancellationToken);
             await _unitOfWork.Save();

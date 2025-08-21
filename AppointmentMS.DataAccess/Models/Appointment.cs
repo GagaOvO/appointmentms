@@ -4,11 +4,12 @@ namespace AppointmentMS.DataAccess.Models
 	public class Appointment
 	{
         public Guid ID { get; set; }
-        public Guid serviceID { get; set; }
-        public Guid branchID { get; set; }
+        public Guid ServiceID { get; set; }
+        public Guid BranchID { get; set; }
         public Boolean isCancelled { get; set; }
-        public Guid userID { get; set; }
-        public DateTime dateTimeScheduled { get; set; }
+        public Guid UserID { get; set; }
+        public DateTime DateTimeScheduled { get; set; }
+        public Guid AssignedTo { get; set; }
     }
 }
 

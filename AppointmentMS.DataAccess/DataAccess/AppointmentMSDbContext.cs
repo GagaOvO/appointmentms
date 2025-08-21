@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AppointmentMS.DataAccess.DataAccess
 {
     [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    public partial class AppointmentMSDbContext : IdentityDbContext<User>
+    public partial class AppointmentMSDbContext : IdentityDbContext<User, Role, Guid>
     {
         public AppointmentMSDbContext(DbContextOptions<AppointmentMSDbContext> options) : base(options)
         {
@@ -43,15 +43,19 @@ namespace AppointmentMS.DataAccess.DataAccess
             });
 
             modelBuilder.Entity<User>().ToTable("Users");
+            modelBuilder.Entity<Role>(entity =>
+            {
+                entity.HasKey(e => e.ID);
+            });
             modelBuilder.Entity<Role>().ToTable("Roles");
             modelBuilder.Entity<UserRole>().ToTable("UserRoles");
             modelBuilder.Entity<UserRole>(b =>
             {
-                b.HasKey(ur => new { ur.UserId, ur.RoleId });
+                b.HasKey(ur => new { ur.UserID, ur.RoleID});
             });
 
             modelBuilder.Entity<IdentityUserClaim<int>>().ToTable("UserClaims");
-            modelBuilder.Entity<IdentityUserLogin<string>>().ToTable("UserLogins");
+            modelBuilder.Entity<IdentityUserLogin<Guid>>().ToTable("UserLogins");
             modelBuilder.Entity<IdentityRoleClaim<int>>().ToTable("RoleClaims");
         }
     }

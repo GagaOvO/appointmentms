@@ -44,7 +44,7 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
 
             if (result.Succeeded)
             {
-                var response = GenerateJwtToken(user.Id);
+                var response = GenerateJwtToken(user.Id.ToString());
                 return new LoginToken { Token = response };
             }
 

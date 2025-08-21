@@ -1,8 +1,5 @@
-﻿using System;
-using AppointmentMS.Api.Web.Models;
-using AppointmentMS.Api.Web.Services;
+﻿using AppointmentMS.Api.Web.Models;
 using AppointmentMS.Api.Web.StartupExtensions.Exceptions;
-using AppointmentMS.DataAccess.Models;
 using AppointmentMS.DataAccess.Repositories;
 using AutoMapper;
 using MediatR;
@@ -28,31 +25,31 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
         public async Task<ApiAppointment> Handle(RescheduleAppointmentsCommand request, CancellationToken cancellationToken)
         {
             var existingAppointment = (await _unitOfWork.AppointmentsRepository.GetAsync(app =>
-                        app.userID.ToString() == request.Appointment.userID.ToString(), null, cancellationToken)).SingleOrDefault();
+                        app.UserID.ToString() == request.Appointment.UserID.ToString(), null, cancellationToken)).SingleOrDefault();
 
             if (existingAppointment != null)
-                existingAppointment.dateTimeScheduled = request.Appointment.dateTimeScheduled;
+                existingAppointment.DateTimeScheduled = request.Appointment.DateTimeScheduled;
 
-            if (request.Appointment.guestEmail != null)
+            if (request.Appointment.GuestEmail != null)
             {
                 var existingguestUser = (await _unitOfWork.UsersRepository.GetAsync(urr =>
-                    urr.Email == request.Appointment.guestEmail, null, cancellationToken)).SingleOrDefault();
+                    urr.Email == request.Appointment.GuestEmail, null, cancellationToken)).SingleOrDefault();
 
                 if (existingguestUser ==  null)
                 {
-                    throw new ApiBadRequestException($"Cannot re-schedule appointment for non-existent guest user with emaul {request.Appointment.guestEmail}");
+                    throw new ApiBadRequestException($"Cannot re-schedule appointment for non-existent guest user with emaul {request.Appointment.GuestEmail}");
                 }
 
                 var existingguestUserAppointment = (await _unitOfWork.AppointmentsRepository.GetAsync(app =>
-                        app.userID.ToString() == existingguestUser.Id, null, cancellationToken)).SingleOrDefault();
+                        app.UserID == existingguestUser.Id, null, cancellationToken)).SingleOrDefault();
 
 
                 if (existingguestUserAppointment == null)
                 {
-                    throw new ApiBadRequestException($"Cannot re-schedule non-existent appointment for guest user with email{request.Appointment.guestEmail}");
+                    throw new ApiBadRequestException($"Cannot re-schedule non-existent appointment for guest user with email{request.Appointment.GuestEmail}");
                 }
 
-                existingguestUserAppointment.dateTimeScheduled = request.Appointment.dateTimeScheduled;
+                existingguestUserAppointment.DateTimeScheduled = request.Appointment.DateTimeScheduled;
             }
 
             await _unitOfWork.Save(cancellationToken);

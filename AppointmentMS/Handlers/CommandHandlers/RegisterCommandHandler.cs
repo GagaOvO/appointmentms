@@ -43,7 +43,7 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
                 if (role is not null)
                 {
                     var assignRoleToUser =
-                        new UserRole { UserId = request.User.ID.ToString(), RoleId = role.Id };
+                        new UserRole { UserID = request.User.ID, RoleID = role.Id };
                     await _unitOfWork.UserRolesRepository.Insert(assignRoleToUser, cancellationToken);
                     await _unitOfWork.Save();
                     return request.User;

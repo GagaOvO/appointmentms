@@ -3,6 +3,7 @@ using System;
 using AppointmentMS.DataAccess.DataAccess;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
@@ -11,9 +12,11 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace AppointmentMS.DataAccess.Migrations
 {
     [DbContext(typeof(AppointmentMSDbContext))]
-    partial class AppointmentMSDbContextModelSnapshot : ModelSnapshot
+    [Migration("20250821100946_InitMigration")]
+    partial class InitMigration
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -28,24 +31,27 @@ namespace AppointmentMS.DataAccess.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("branchID")
+                    b.Property<Guid>("AssignedTo")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("dateTimeScheduled")
+                    b.Property<Guid>("BranchID")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DateTimeScheduled")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ServiceID")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserID")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("isCancelled")
                         .HasColumnType("boolean");
 
-                    b.Property<Guid>("serviceID")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("userID")
-                        .HasColumnType("uuid");
-
                     b.HasKey("ID");
 
-                    b.ToTable("Appoinments");
+                    b.ToTable("Appointments", (string)null);
                 });
 
             modelBuilder.Entity("AppointmentMS.DataAccess.Models.Branch", b =>
