@@ -43,15 +43,11 @@ namespace AppointmentMS.DataAccess.DataAccess
             });
 
             modelBuilder.Entity<User>().ToTable("Users");
-            modelBuilder.Entity<Role>(entity =>
-            {
-                entity.HasKey(e => e.ID);
-            });
             modelBuilder.Entity<Role>().ToTable("Roles");
             modelBuilder.Entity<UserRole>().ToTable("UserRoles");
             modelBuilder.Entity<UserRole>(b =>
             {
-                b.HasKey(ur => new { ur.UserID, ur.RoleID});
+                b.HasKey(ur => new { ur.UserId, ur.RoleId});
             });
 
             modelBuilder.Entity<IdentityUserClaim<int>>().ToTable("UserClaims");

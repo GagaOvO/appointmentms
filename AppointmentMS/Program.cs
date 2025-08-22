@@ -11,6 +11,7 @@ using AppointmentMS.DataAccess.Repositories;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -59,6 +60,7 @@ builder.Services.AddIdentityCore<User>(options =>
 //Services
 builder.Services.AddTransient<IPermissionsFilterService, PermissionsFilterService>();
 builder.Services.AddTransient<IGetAppointmentsService, GetAppointmentsService>();
+builder.Services.AddTransient<IEmailSenderService, EmailSenderService>();
 
 builder.Services.AddHttpContextAccessor();
 
@@ -68,6 +70,7 @@ builder.Services.AddDbContext<AppointmentMSDbContext>(opt => opt
 
 //Settings
 builder.Services.Configure<APMSSettings>(builder.Configuration.GetSection("AppSettings"));
+builder.Services.Configure<SMTPSettings>(builder.Configuration.GetSection("SMTP"));
 
 // Repo's
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

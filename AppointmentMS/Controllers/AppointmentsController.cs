@@ -37,17 +37,17 @@ namespace AppointmentMS.Api.Web.Controllers
         }
 
         [HttpGet]
-        //[RolesFilter(new[] { "ADMIN" })]
+        [RolesFilter(new[] { "ADMIN" })]
         public async Task<ActionResult<List<ApiAppointment>>> GetAppointmentsAsync(CancellationToken cancellationToken, int skip = 0, int take = 100)
         {
             return await _sender.Send(new AppointmentsQuery() { Skip = skip, Take = take }, cancellationToken);
         }
 
-        [HttpGet("staff")]
+        [HttpGet("staff/{staffID}")]
         [RolesFilter(new[] { "STAFF" })]
-        public async Task<ActionResult<List<ApiAppointment>>> GetStaffAppointmentsAsync(StaffAppointment  staffAppointment,CancellationToken cancellationToken)
+        public async Task<ActionResult<List<ApiAppointment>>> GetStaffAppointmentsAsync(Guid  staffID ,CancellationToken cancellationToken)
         {
-            return await _sender.Send(new AppointmentsStaffQuery() { StaffAppointment = staffAppointment}, cancellationToken);
+            return await _sender.Send(new AppointmentsStaffQuery() { staffID = staffID }, cancellationToken);
         }
 
         [HttpPut("assign")]

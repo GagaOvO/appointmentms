@@ -32,7 +32,7 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
 
         public async Task<ApiUser> Handle(RegisterCommand request, CancellationToken cancellationToken)
         {
-            request.User.ID = Guid.NewGuid();
+            request.User.Id = Guid.NewGuid();
             var mappedUser = _mapper.Map<User>(request.User);
 
             var result = await _userManager.CreateAsync(mappedUser, request.User.Password);
@@ -43,7 +43,7 @@ namespace AppointmentMS.Api.Web.Handlers.CommandHandlers
                 if (role is not null)
                 {
                     var assignRoleToUser =
-                        new UserRole { UserID = request.User.ID, RoleID = role.Id };
+                        new UserRole { UserId = request.User.Id, RoleId = role.Id };
                     await _unitOfWork.UserRolesRepository.Insert(assignRoleToUser, cancellationToken);
                     await _unitOfWork.Save();
                     return request.User;

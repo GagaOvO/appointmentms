@@ -28,7 +28,7 @@ namespace AppointmentMS.Api.Web.Services
         public async Task<ApiAppointment> GetAppointment(Guid userId, CancellationToken cancellationToken)
         {
             var appointment = (await _unitOfWork.AppointmentsRepository.GetAsync(app =>
-                        app.UserID == userId, null, cancellationToken)).SingleOrDefault();
+                        app.UserID == userId, null, cancellationToken, "User", "Branch")).FirstOrDefault();
 
             return _mapper.Map<ApiAppointment>(appointment);
         }
@@ -36,7 +36,7 @@ namespace AppointmentMS.Api.Web.Services
         public async Task<ApiAppointment> GetAppointmentByDate(Guid userId, DateTime appointmentDate, CancellationToken cancellationToken)
         {
             var appointment = (await _unitOfWork.AppointmentsRepository.GetAsync(app =>
-            app.UserID == userId && app.DateTimeScheduled.Date == appointmentDate.Date, null, cancellationToken)).SingleOrDefault();
+            app.UserID == userId && app.DateTimeScheduled.Date == appointmentDate.Date, null, cancellationToken, "User", "Branch")).FirstOrDefault();
 
             return _mapper.Map<ApiAppointment>(appointment);
         }

@@ -14,6 +14,12 @@ namespace AppointmentMS.Api.Web.Mappers
 
             this.CreateMap<ApiAppointment, Appointment>();
             this.CreateMap<Appointment, ApiAppointment>();
+
+            this.CreateMap<ApiBranch, Branch>();
+            this.CreateMap<Branch, ApiBranch>();
+
+            this.CreateMap<ApiOfferedServicesBranch, OfferedServicesBranch>();
+            this.CreateMap<OfferedServicesBranch, ApiOfferedServicesBranch>();
         }
     }
 }

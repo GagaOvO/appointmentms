@@ -3,9 +3,9 @@ namespace AppointmentMS.Api.Web
 {
 	public class APMSSettings
 	{
-        public string JWTSecret { get; set; }
-        public string Issuer { get; set; }
-        public string Audience { get; set; }
+        public required string JWTSecret { get; set; }
+        public required string Issuer { get; set; }
+        public required string Audience { get; set; }
     }
 }
 

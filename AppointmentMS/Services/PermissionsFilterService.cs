@@ -30,7 +30,7 @@ namespace AppointmentMS.Api.Web.Services
 					return false;
 				}
 
-				var userRoles = (await _unitOfWork.UserRolesRepository.GetAsync(urr => urr.UserID== user.Id, null, cancellationToken, "User", "Role")).ToList();
+				var userRoles = (await _unitOfWork.UserRolesRepository.GetAsync(urr => urr.UserId == user.Id, null, cancellationToken, "User", "Role")).ToList();
 				if (userRoles.Any(x => roleNames.ToList().Contains(x.Role.Name)))
 				{
 					return true;

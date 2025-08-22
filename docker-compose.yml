@@ -1,8 +1,35 @@
 version: '3.4'
 
 services:
+  db:
+    image: postgres:latest
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 1s
+      timeout: 5s
+      retries: 5
+    ports:
+     - "5532:5532"
+    volumes:
+     - /var/lib/postgresql/data
+  maildev:
+    image: maildev/maildev
+    healthcheck:
+      test: ["CMD-SHELL", "wget -0  - http://127.0.0.1:1080/healthz ||  exit 1"]
+      interval: 1s
+      timeout: 5s
+      retries: 5
+    ports:
+     - "1025:1025"
+     - "1080:1080"
   appointmentms.api.web:
     image: ${DOCKER_REGISTRY-}appointmentmsapi
     build:
       context: .
       dockerfile: AppointmentMS/Dockerfile
+    environment:
+      - ASPNETCORE_DEVELOPMENT=Development
+      - ConnectionStrings_DefaultConnection=Server=db;Port=5432;Database=APMS;Username=postgres;Password=postgres;
+      - Smtp__Host=maildev
+    ports:
+      - "7002:8001"
